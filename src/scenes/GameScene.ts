@@ -21,6 +21,7 @@ export class GameScene extends Phaser.Scene {
   private livesText!: Phaser.GameObjects.Text;
   private centerText!: Phaser.GameObjects.Text;
   private pointerX = 0;
+  private pointerActive = false;
   private score = 0;
   private lives = 3;
   private levelIndex = 0;
@@ -47,13 +48,18 @@ export class GameScene extends Phaser.Scene {
     this.spaceKey = this.input.keyboard?.addKey(
       Phaser.Input.Keyboard.KeyCodes.SPACE,
     ) as Phaser.Input.Keyboard.Key;
-    this.pointerX = this.scale.width / 2;
+    this.pointerX = this.paddle.x;
+    this.pointerActive = false;
 
     this.input.on("pointermove", (pointer: Phaser.Input.Pointer) => {
       this.pointerX = pointer.x;
+      this.pointerActive = true;
     });
 
-    this.input.on("pointerdown", () => {
+    this.input.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
+      this.pointerX = pointer.x;
+      this.pointerActive = true;
+
       if (this.waitingToLaunch) {
         this.launchBall();
       }
@@ -80,10 +86,12 @@ export class GameScene extends Phaser.Scene {
     let nextX = this.paddle.x;
 
     if (this.cursors.left.isDown) {
+      this.pointerActive = false;
       nextX -= PADDLE_SPEED * dt;
     } else if (this.cursors.right.isDown) {
+      this.pointerActive = false;
       nextX += PADDLE_SPEED * dt;
-    } else {
+    } else if (this.pointerActive) {
       const deltaX = this.pointerX - this.paddle.x;
       if (Math.abs(deltaX) > 6) {
         nextX += Phaser.Math.Clamp(deltaX, -PADDLE_SPEED * dt, PADDLE_SPEED * dt);
