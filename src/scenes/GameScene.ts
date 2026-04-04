@@ -3,6 +3,7 @@ import {
   ARENA_PADDING,
   BALL_SPEED,
   PADDLE_SPEED,
+  PADDLE_Y,
   TOP_GUTTER,
 } from "../game/config";
 import { LEVELS } from "../game/level-data";
@@ -115,8 +116,10 @@ export class GameScene extends Phaser.Scene {
     const { width, height } = this.scale;
 
     this.add.rectangle(width / 2, height / 2, width, height, 0x08141f);
-    this.add.ellipse(width / 2, 100, width * 1.1, 190, 0x1d4d63, 0.28);
-    this.add.ellipse(width / 2, height - 110, width * 0.9, 130, 0x122733, 0.5);
+    // Subtle glow behind the top brick zone
+    this.add.ellipse(width / 2, 110, width * 1.1, 190, 0x1d4d63, 0.28);
+    // Subtle glow behind the bottom brick zone
+    this.add.ellipse(width / 2, height - 90, width * 1.1, 190, 0x1d4d63, 0.28);
   }
 
   private createHud(): void {
@@ -150,15 +153,13 @@ export class GameScene extends Phaser.Scene {
     bounds.x = ARENA_PADDING;
     bounds.y = TOP_GUTTER;
     bounds.width = this.scale.width - ARENA_PADDING * 2;
-    bounds.height = this.scale.height - TOP_GUTTER + 200;
+    // Extend well below the screen so the ball can exit through the bottom
+    // (below the bottom brick zone) for the lose-life event.
+    bounds.height = this.scale.height - TOP_GUTTER + 300;
   }
 
   private createPaddle(): void {
-    this.paddle = new Paddle(
-      this,
-      this.scale.width / 2,
-      this.scale.height - 90,
-    );
+    this.paddle = new Paddle(this, this.scale.width / 2, PADDLE_Y);
   }
 
   private createBall(): void {
@@ -191,16 +192,15 @@ export class GameScene extends Phaser.Scene {
 
   private handleBallBrick(ball: Ball, brickSprite: Phaser.Physics.Arcade.Sprite): void {
     const brick = brickSprite as Brick;
-    brick.hit();
 
     this.score += brick.value;
     this.scoreText.setText(`Score: ${this.score}`);
     ball.setTintFill(0xffffff);
     this.time.delayedCall(60, () => ball.clearTint());
 
-    if (this.brickField.remaining() === 0) {
-      this.endRound(true);
-    }
+    // Shift the column: all bricks move up one slot, the top brick wraps
+    // to the bottom zone beneath the paddle.
+    this.brickField.shiftColumn(brick);
   }
 
   private launchBall(): void {

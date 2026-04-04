@@ -1,4 +1,4 @@
-import { BRICK_COLUMNS, BRICK_ROWS } from "./config";
+import { BRICK_COLUMNS, TOP_ZONE_ROWS } from "./config";
 
 export type BrickCell = {
   hp: number;
@@ -6,6 +6,8 @@ export type BrickCell = {
   value: number;
 };
 
+// Outer index = top-zone slot (row 0 = topmost), inner index = column.
+// Only the top zone is defined; the bottom zone starts empty.
 export type LevelLayout = BrickCell[][];
 
 const BRICK_TIER_COLORS = [
@@ -19,11 +21,11 @@ const BRICK_TIER_COLORS = [
 ];
 
 export const LEVELS: LevelLayout[] = [
-  Array.from({ length: BRICK_ROWS }, (_, row) =>
-    Array.from({ length: BRICK_COLUMNS }, (_, column) => ({
+  Array.from({ length: TOP_ZONE_ROWS }, (_, row) =>
+    Array.from({ length: BRICK_COLUMNS }, (_, col) => ({
       hp: 1,
-      tint: BRICK_TIER_COLORS[(row + column) % BRICK_TIER_COLORS.length],
-      value: ((row + column) % BRICK_TIER_COLORS.length) + 1,
+      tint: BRICK_TIER_COLORS[(row + col) % BRICK_TIER_COLORS.length],
+      value: ((row + col) % BRICK_TIER_COLORS.length) + 1,
     })),
   ),
 ];
